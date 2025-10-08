@@ -1,0 +1,173 @@
+1
+1.1
+-- Create Students Table
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY AUTO_INCREMENT,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    Email VARCHAR(100),
+    BirthDate DATE,
+    EnrollmentDate DATE
+);
+
+-- Insert Sample Data
+INSERT INTO Students (FirstName, LastName, Email, BirthDate, EnrollmentDate)
+VALUES
+('Aarav', 'Sharma', 'aarav.sharma@example.com', '2002-03-15', '2020-07-01'),
+('Priya', 'Patel', 'priya.patel@example.com', '2001-11-22', '2019-06-15'),
+('Rahul', 'Mehta', 'rahul.mehta@example.com', '2003-01-10', '2021-08-10'),
+('Sneha', 'Rao', 'sneha.rao@example.com', '2002-09-25', '2020-07-20'),
+('Karan', 'Singh', 'karan.singh@example.com', '2000-05-30', '2018-06-10');
+
+-- Create courses Table
+CREATE TABLE Courses (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(100),
+    DepartmentID INT,
+    Credits INT
+);
+
+INSERT INTO Courses (CourseID, CourseName, DepartmentID, Credits)
+VALUES
+(101, 'Introduction to SQL', 1, 3),
+(102, 'Data Structures', 2, 4),
+(103, 'Database Management Systems', 1, 4),
+(104, 'Operating Systems', 2, 3),
+(105, 'Web Development Fundamentals', 3, 3);
+
+-- Create instructors Table
+CREATE TABLE Instructors (
+    InstructorID INT PRIMARY KEY,
+    FirstName VARCHAR(50),
+    LastName VARCHAR(50),
+    Email VARCHAR(100),
+    DepartmentID INT
+);
+
+INSERT INTO Instructors (InstructorID, FirstName, LastName, Email, DepartmentID)
+VALUES
+(1, 'Alice', 'Johnson', 'alice.johnson@univ.com', 1),
+(2, 'Bob', 'Lee', 'bob.lee@univ.com', 2),
+(3, 'Meera', 'Patel', 'meera.patel@univ.com', 3),
+(4, 'David', 'Kumar', 'david.kumar@univ.com', 1),
+(5, 'Sophia', 'Fernandez', 'sophia.fernandez@univ.com', 2);
+
+-- Create enrollments Table
+CREATE TABLE Enrollments (
+    EnrollmentID INT PRIMARY KEY,
+    StudentID INT,
+    CourseID INT,
+    EnrollmentDate DATE
+);
+
+INSERT INTO Enrollments (EnrollmentID, StudentID, CourseID, EnrollmentDate)
+VALUES
+(1, 1, 101, '2022-08-01'),
+(2, 2, 102, '2021-08-01'),
+(3, 3, 103, '2023-07-15'),
+(4, 4, 104, '2022-06-10'),
+(5, 5, 105, '2023-01-05');
+
+-- Create departments Table
+CREATE TABLE Departments (
+    DepartmentID INT PRIMARY KEY,
+    DepartmentName VARCHAR(100)
+);
+
+INSERT INTO Departments (DepartmentID, DepartmentName)
+VALUES
+(1, 'Computer Science'),
+(2, 'Information Technology'),
+(3, 'Electronics'),
+(4, 'Mechanical Engineering'),
+(5, 'Business Administration');
+
+1.2
+SELECT * FROM `courses`;
+
+1.3
+UPDATE courses
+SET CourseName="Data Analysis"
+WHERE CourseID=102;
+
+1.4
+DELETE FROM courses
+WHERE CourseID=105
+
+2
+SELECT * FROM `students` WHERE year(EnrollmentDate)>2022
+
+3
+SELECT * FROM `departments` WHERE DepartmentName="mathemetics" LIMIT 5
+
+4
+SELECT courses.CourseName,COUNT(enrollments.studentid) as total FROM enrollments JOIN courses 
+ON courses.CourseID=enrollments.CourseID GROUP BY courses.CourseName HAVING COUNT(enrollments.StudentID)>5;
+
+-- 5 not understand
+SELECT students.StudentID,FirstName,LastName FROM `students` WHERE students.StudentID IN
+(SELECT StudentID FROM enrollments JOIN courses ON enrollments.CourseID=courses.CourseID WHERE courses.CourseName="introduction to sql") AND
+ students.StudentID IN(SELECT StudentID FROM enrollments JOIN courses ON enrollments.CourseID=courses.CourseID WHERE courses.CourseName="Data Analysis");
+
+6
+SELECT students.StudentID,FirstName,LastName FROM `students` WHERE students.StudentID IN
+(SELECT StudentID FROM enrollments JOIN courses ON enrollments.CourseID=courses.CourseID WHERE courses.CourseName="introduction to sql") OR 
+students.StudentID IN(SELECT StudentID FROM enrollments JOIN courses ON enrollments.CourseID=courses.CourseID WHERE courses.CourseName="Data Analysis");
+
+7
+SELECT AVG(Credits) FROM courses
+
+8
+SELECT AVG(salary) FROM instructors JOIN departments ON instructors.DepartmentID=departments.DepartmentID 
+WHERE departments.DepartmentName="computer science";
+
+9
+SELECT
+    D.DepartmentName,
+    COUNT(DISTINCT E.StudentID) AS StudentsInDepartment
+    FROM Departments D
+    LEFT JOIN Courses C ON D.DepartmentID = C.DepartmentID
+    LEFT JOIN Enrollments E ON C.CourseID = E.CourseID
+    GROUP BY D.DepartmentName;
+);
+
+10
+SELECT students.FirstName,LastName,courses.CourseName FROM students 
+INNER JOIN enrollments ON students.StudentID=enrollments.StudentID 
+INNER JOIN courses ON enrollments.CourseID=courses.CourseID
+
+11
+SELECT students.FirstName,LastName,courses.CourseName FROM students 
+LEFT JOIN enrollments ON students.StudentID=enrollments.StudentID 
+LEFT JOIN courses ON enrollments.CourseID=courses.CourseID
+
+12
+SELECT s.StudentID, s.FirstName, s.LastName, c.CourseName FROM Students s 
+JOIN Enrollments e ON s.StudentID = e.StudentID JOIN Courses c ON e.CourseID = c.CourseID 
+WHERE c.CourseID IN ( SELECT e2.CourseID FROM Enrollments e2 
+GROUP BY e2.CourseID HAVING COUNT(e2.StudentID)>=2 );
+
+13
+SELECT FirstName,year(EnrollmentDate) as year FROM `students`
+
+14
+SELECT CONCAT(FirstName,LastName) as fullname FROM `students`
+
+15
+SELECT
+    c.CourseName,
+    COUNT(e.StudentID) AS student_count
+FROM
+    Enrollments e
+JOIN
+    Courses c ON e.CourseID = c.CourseID
+GROUP BY
+    c.CourseName;
+
+
+16
+SELECT *, CASE WHEN TIMESTAMPDIFF(year,EnrollmentDate,curdate()) > 4 THEN "senior" ELSE "junior" END as STATUS FROM students;
+
+
+
+
